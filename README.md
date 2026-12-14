@@ -1,4 +1,4 @@
-# GRÃO LUNAR — Identidade Visual (prancha única, estilo Behance)
+# GRÃO LUNAR — Identidade Visual (proposta animada, scroll-scrub)
 
 Site de apresentação da identidade visual conceitual **GRÃO LUNAR**, café fictício de
 portfólio. A torra é lida como fases da lua: Clara = crescente, Média = meia-lua,
@@ -7,40 +7,31 @@ Escura = lua cheia. Logo e sistema por **Lucas Rodrigues**.
 > Projeto conceitual — marca fictícia. Fotos e vídeo de aplicação gerados com IA
 > a partir do sistema da marca.
 
+## A experiência (v4)
+
+Narrativa única tipo projeto Behance, sem abas/menu, mas **tudo acontece com a
+rolagem**: sete cenas fixadas (pinned) dirigidas por scroll-scrub —
+
+1. **Abertura** — vídeo da lua na crema full-screen; ao rolar, recua com máscara
+   arredondada e o título cresce e sai.
+2. **Conceito** — a sombra atravessa a lua Clara → Média → Escura com a rolagem,
+   fundo transiciona Lua → Brasa → Noite; slider e botões sincronizados com a página.
+3. **Símbolo** — grade de construção se desenha com o scrub; versões invertem ao toque.
+4. **Cores** — colunas abrem uma a uma com a rolagem; clique copia o HEX.
+5. **Tipografia** — peso do espécime engrossa com a rolagem (slider/mouse refinam).
+6. **Aplicações** — galeria horizontal dirigida pela rolagem vertical, com lightbox.
+7. **Fechamento** — OBRIGADO com tracking abrindo no scrub.
+
+Indicador fixo de fase da lua enche com o progresso total da página.
+
+## Técnica
+
+HTML + CSS + JS puro, sem build. O motor de scrub é JS próprio (rAF lendo scroll
++ `position: sticky`), então **funciona mesmo se o CDN falhar**; GSAP/ScrollTrigger
+via CDN apenas refinam microinterações. `prefers-reduced-motion` desliga o scrub
+e mostra os estados finais legíveis.
+
 ## Como publicar no GitHub Pages
 
-1. Crie um repositório (ex.: `grao-lunar`) e envie **o conteúdo desta pasta**
-   (`index.html`, `styles.css`, `script.js`, `assets/`) para a raiz dele.
-2. No repositório: **Settings → Pages → Build and deployment → Deploy from a branch**,
-   branch `main`, pasta `/ (root)`. Salve.
-3. Em 1–2 minutos o site fica em `https://SEU-USUARIO.github.io/grao-lunar/`.
-
-Sem framework e sem build: é HTML + CSS + JS puro. Página única em coluna de
-1400px, sem menu: vídeo de abertura, capa, conceito, símbolo, versões, cores,
-tipografia, aplicações e fechamento, como um projeto do Behance.
-
-## Estrutura
-
-- `index.html` — as 9 seções (hero, conceito/torras, símbolo, cores, tipografia,
-  moodboard, aplicações, vídeo, fechamento)
-- `styles.css` — sistema visual único (Noite `#17161F`, Brasa `#E9693B`,
-  Lua `#F1EDE4`, apoio `#2A2833`; Figtree via Google Fonts)
-- `script.js` — interações: torras (botões + slider), grade de construção,
-  versões do logo por fundo, copiar HEX, espécime tipográfico, filtro de
-  aplicações, lightbox com teclado, vídeo com autoplay mudo ao entrar na tela
-- `assets/` — fotos otimizadas em WebP (máx. 1400px), logos PNG originais da
-  marca (lettering em curvas, nunca redesenhado) e vídeo comprimido (<1 MB)
-
-## Acessibilidade
-
-Alt em todas as imagens, foco visível, alvos de toque ≥ 44px, navegação do
-lightbox por teclado (Esc, ←, →), `prefers-reduced-motion` respeitado e a regra
-do sistema: texto Lua nunca sobre Brasa.
-
-## V3 — proposta animada (14/12/2026)
-Prancha Behance viva: vídeo na abertura, indicador de fase pelo scroll,
-conceito com eclipse arrastável (Clara/Média/Escura), construção do símbolo
-se desenhando, versões invertíveis ao toque, cores que expandem e copiam HEX,
-tipografia viva ao mouse, pranchas com reveal/parallax sutil e lightbox.
-GSAP + ScrollTrigger via CDN com fallback total em CSS/JS puro;
-prefers-reduced-motion respeitado.
+Envie `index.html`, `styles.css`, `script.js` e `assets/` para a raiz do
+repositório e ative **Settings → Pages → Deploy from a branch** (`main`, `/ (root)`).
