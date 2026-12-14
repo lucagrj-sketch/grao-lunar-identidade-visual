@@ -7,7 +7,7 @@ Escura = lua cheia. Logo e sistema por **Lucas Rodrigues**.
 > Projeto conceitual — marca fictícia. Fotos e vídeo de aplicação gerados com IA
 > a partir do sistema da marca.
 
-## A experiência (v4)
+## A experiência (v6: desktop com cenas fixadas; mobile fluido sem pin, galeria com swipe)
 
 Narrativa única tipo projeto Behance, sem abas/menu, mas **tudo acontece com a
 rolagem**: sete cenas fixadas (pinned) dirigidas por scroll-scrub —
