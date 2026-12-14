@@ -618,7 +618,21 @@ input[type=range]::-webkit-slider-runnable-track{height:5px;background:currentCo
     }
     var total = el.offsetHeight - window.innerHeight;
     if (total <= 0) return r.top <= 0 ? 1 : 0;
-    return clamp(-r.top / total, 0, 1);
+    /* desktop pinado: completa a 82% do pin e segura o estado final
+       diante dos olhos antes de a cena soltar */
+    return clamp((-r.top / total) / 0.82, 0, 1);
+  }
+  /* v7 timing (feedback do Lucas no iPhone): a animação começa quando o
+     elemento-âncora entra pela parte de baixo da tela e está completa
+     quando o centro dele chega ao terço superior — o payoff acontece
+     diante dos olhos, nunca depois que já passou. */
+  function janela(el, iniTopo, fimCentro) {
+    if (!mqMobile.matches) return null;
+    var vh = window.innerHeight;
+    var r = el.getBoundingClientRect();
+    var inicio = vh * (iniTopo || 0.95);          /* topo do elemento aqui = 0 */
+    var fim = vh * (fimCentro || 0.45) - r.height / 2; /* centro aqui = 1 */
+    return clamp((inicio - r.top) / Math.max(1, inicio - fim), 0, 1);
   }
 
   /* ---------- elementos ---------- */
@@ -649,6 +663,12 @@ input[type=range]::-webkit-slider-runnable-track{height:5px;background:currentCo
   var fechamentoLogo = document.getElementById('fechamento-logo');
   var faseSombra = document.getElementById('fase-sombra');
   var faseRotulo = document.getElementById('fase-rotulo');
+  /* âncoras de timing mobile: o payoff assenta com elas no centro da tela */
+  var luaEclipse = document.querySelector('.lua-eclipse');
+  var conceitoFoto = document.querySelector('.conceito-foto');
+  var simboloFigura = document.getElementById('simbolo-figura');
+  var coresColunas = document.getElementById('cores-colunas');
+  var cartoes = Array.prototype.slice.call(document.querySelectorAll('.galeria-trilho .cartao'));
 
   /* grade do símbolo: preparar dash */
   desenho.forEach(function (el) {
@@ -726,9 +746,16 @@ input[type=range]::-webkit-slider-runnable-track{height:5px;background:currentCo
     if (somBtn) { somBtn.style.opacity = String(1 - clamp(p1 * 2, 0, 1)); somBtn.style.pointerEvents = p1 > 0.4 ? 'none' : ''; }
     if (video) { if (p1 > 0.98 && !video.paused) video.pause(); else if (p1 <= 0.98 && video.paused) video.play().catch(function(){}); }
 
-    /* 2 conceito: rolagem = fase (no mobile, toque no slider/botão manda) */
-    var p2 = progresso(cenas.conceito);
-    if (mqMobile.matches) p2 = clamp((p2 - 0.48) / 0.44, 0, 1); /* Clara ao chegar, Escura ao sair */
+    /* 2 conceito: rolagem = fase (no mobile, toque no slider/botão manda).
+       Mobile: Clara quando a lua entra por baixo, Escura assentada com a
+       lua no centro da tela — antes completava só ao sair (tarde demais). */
+    var p2 = mqMobile.matches ? janela(luaEclipse, 0.98, 0.48) : progresso(cenas.conceito);
+    if (mqMobile.matches) p2 = suave(p2); /* concentra a mudança no trecho visível */
+    if (mqMobile.matches && conceitoFoto) {
+      var pf = janela(conceitoFoto, 0.98, 0.55);
+      conceitoFoto.style.opacity = String(lerp(0.35, 1, suave(pf)));
+      conceitoFoto.style.transform = 'translateY(' + lerp(12, 0, suave(pf)) + 'px)';
+    }
     if (faseManual !== null && mqMobile.matches) {
       var rc = cenas.conceito.getBoundingClientRect();
       if (rc.bottom < 0 || rc.top > vh) faseManual = null;
@@ -736,12 +763,12 @@ input[type=range]::-webkit-slider-runnable-track{height:5px;background:currentCo
     }
     if (faseManual === null || !mqMobile.matches) renderConceito(lerp(4, 97, p2));
 
-    /* 3 símbolo: grade desenha, símbolo cresce */
-    var p3 = progresso(cenas.simbolo);
+    /* 3 símbolo: grade desenha, símbolo cresce — completa com a figura centrada */
+    var p3 = mqMobile.matches ? janela(simboloFigura, 0.95, 0.45) : progresso(cenas.simbolo);
     desenho.forEach(function (el, i) {
-      var ini = i * 0.12, t = clamp((p3 - ini) / 0.55, 0, 1);
+      var ini = i * 0.09, t = clamp((p3 - ini) / 0.45, 0, 1);
       if (el.classList.contains('grade-respiro')) {
-        el.style.opacity = String(clamp((p3 - 0.55) / 0.3, 0, 1));
+        el.style.opacity = String(clamp((p3 - 0.6) / 0.3, 0, 1));
         el.style.strokeDashoffset = '0';
       } else {
         el.style.strokeDashoffset = String(parseFloat(el.dataset.len) * (1 - suave(t)));
@@ -749,8 +776,10 @@ input[type=range]::-webkit-slider-runnable-track{height:5px;background:currentCo
     });
     simboloImg.style.transform = 'scale(' + lerp(0.72, 1, suave(clamp(p3 * 1.4, 0, 1))) + ') rotate(' + lerp(-14, 0, suave(p3)) + 'deg)';
 
-    /* 4 cores: cada coluna abre na sua vez */
-    var p4 = progresso(cenas.cores);
+    /* 4 cores: cada cor abre na sua vez; a última (Apoio) está totalmente
+       aberta com as colunas centradas — centros remapeados p/ 0 e 1 */
+    var p4 = mqMobile.matches ? janela(coresColunas, 0.95, 0.45) : progresso(cenas.cores);
+    p4 = 0.125 + suave(p4) * 0.75;
     cores.forEach(function (cor, i) {
       var centro = (i + 0.5) / cores.length;
       var dist = Math.abs(p4 - centro);
@@ -759,8 +788,8 @@ input[type=range]::-webkit-slider-runnable-track{height:5px;background:currentCo
       cor.classList.toggle('ativa', forca > 0.55);
     });
 
-    /* 5 tipografia: peso e escala com a rolagem (mouse/slider refinam) */
-    var p5 = progresso(cenas.tipo);
+    /* 5 tipografia: peso máximo com o espécime centrado (mouse/slider refinam) */
+    var p5 = mqMobile.matches ? janela(especime, 0.95, 0.45) : progresso(cenas.tipo);
     var peso = pesoManual !== null ? pesoManual : Math.round(lerp(320, 900, suave(p5)));
     especime.style.fontWeight = String(peso);
     especime.style.transform = 'scale(' + lerp(0.92, 1.06, suave(p5)) + ')';
@@ -778,8 +807,18 @@ input[type=range]::-webkit-slider-runnable-track{height:5px;background:currentCo
       galeriaBarra.style.width = (p6 * 100) + '%';
     }
 
-    /* 7 fechamento: tracking abre */
-    var p7 = progresso(cenas.fechamento);
+    /* reveal das fotos da galeria: cartão assenta (opacidade/escala) ao
+       chegar ao centro horizontal da tela, legenda junto */
+    cartoes.forEach(function (cartao) {
+      var rc2 = cartao.getBoundingClientRect();
+      var distX = Math.abs((rc2.left + rc2.width / 2) - window.innerWidth / 2) / window.innerWidth;
+      var assentado = suave(clamp(1 - distX * 1.15, 0, 1));
+      cartao.style.opacity = String(lerp(0.45, 1, assentado));
+      cartao.style.transform = 'scale(' + lerp(0.965, 1, assentado) + ')';
+    });
+
+    /* 7 fechamento: tracking totalmente aberto com o OBRIGADO centrado */
+    var p7 = mqMobile.matches ? janela(obrigado, 0.95, 0.42) : progresso(cenas.fechamento);
     obrigado.style.letterSpacing = lerp(0.08, 0.52, suave(p7)) + 'em';
     obrigado.style.opacity = String(clamp(p7 * 2.2, 0, 1));
     fechamentoLogo.style.transform = 'scale(' + lerp(0.86, 1, suave(p7)) + ')';
