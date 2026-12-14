@@ -15,11 +15,11 @@ rolagem**: sete cenas fixadas (pinned) dirigidas por scroll-scrub —
 1. **Abertura** — vídeo da lua na crema full-screen; ao rolar, recua com máscara
    arredondada e o título cresce e sai.
 2. **Conceito** — a sombra atravessa a lua Clara → Média → Escura com a rolagem,
-   fundo transiciona Lua → Brasa → Noite; slider e botões sincronizados com a página.
+   fundo transiciona Lua → Brasa → Noite, com platôs de permanência em cada fase (22% do percurso parado em Clara/Média/Escura); slider e botões assentam nas fases.
 3. **Símbolo** — grade de construção se desenha com o scrub; versões invertem ao toque.
 4. **Cores** — colunas abrem uma a uma com a rolagem; clique copia o HEX.
 5. **Tipografia** — peso do espécime engrossa com a rolagem (slider/mouse refinam).
-6. **Aplicações** — galeria horizontal dirigida pela rolagem vertical, com lightbox.
+6. **Aplicações** — pranchas verticais (paisagens grandes, retratos em díptico), tudo visível só descendo, com lightbox.
 7. **Fechamento** — OBRIGADO com tracking abrindo no scrub.
 
 Indicador fixo de fase da lua enche com o progresso total da página.
