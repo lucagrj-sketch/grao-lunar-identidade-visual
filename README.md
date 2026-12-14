@@ -36,3 +36,11 @@ tipografia, aplicações e fechamento, como um projeto do Behance.
 Alt em todas as imagens, foco visível, alvos de toque ≥ 44px, navegação do
 lightbox por teclado (Esc, ←, →), `prefers-reduced-motion` respeitado e a regra
 do sistema: texto Lua nunca sobre Brasa.
+
+## V3 — proposta animada (14/12/2026)
+Prancha Behance viva: vídeo na abertura, indicador de fase pelo scroll,
+conceito com eclipse arrastável (Clara/Média/Escura), construção do símbolo
+se desenhando, versões invertíveis ao toque, cores que expandem e copiam HEX,
+tipografia viva ao mouse, pranchas com reveal/parallax sutil e lightbox.
+GSAP + ScrollTrigger via CDN com fallback total em CSS/JS puro;
+prefers-reduced-motion respeitado.
