@@ -1,4 +1,4 @@
-# GRÃO LUNAR — Identidade Visual (site interativo)
+# GRÃO LUNAR — Identidade Visual (prancha única, estilo Behance)
 
 Site de apresentação da identidade visual conceitual **GRÃO LUNAR**, café fictício de
 portfólio. A torra é lida como fases da lua: Clara = crescente, Média = meia-lua,
@@ -15,8 +15,9 @@ Escura = lua cheia. Logo e sistema por **Lucas Rodrigues**.
    branch `main`, pasta `/ (root)`. Salve.
 3. Em 1–2 minutos o site fica em `https://SEU-USUARIO.github.io/grao-lunar/`.
 
-Sem framework e sem build: é HTML + CSS + JS puro. O GSAP entra por CDN só para a
-animação de entrada do hero — se não carregar, o conteúdo aparece do mesmo jeito.
+Sem framework e sem build: é HTML + CSS + JS puro. Página única em coluna de
+1400px, sem menu: vídeo de abertura, capa, conceito, símbolo, versões, cores,
+tipografia, aplicações e fechamento, como um projeto do Behance.
 
 ## Estrutura
 
