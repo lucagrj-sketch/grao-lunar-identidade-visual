@@ -281,6 +281,63 @@ input[type=range]::-webkit-slider-runnable-track{height:5px;background:currentCo
   .cartao-fim{width:64vw}
 }
 
+/* ---------- v6.1: correção dos prints do iPhone + saída do vídeo em folha ----------
+   Causa dos prints: palco de 100svh com overflow hidden e conteúdo mais alto
+   que a tela útil do Safari — texto, foto e controles se sobrepunham.
+   Conceito mobile agora é fluxo simples, sem altura fixa nem absoluto. */
+
+/* lua legível como fase em qualquer fundo: sombra translúcida, não disco chapado */
+.lua-base{fill:rgba(23,22,31,.16)}
+.lua-iluminada{stroke:rgba(23,22,31,.4);stroke-width:.7}
+.lua-contorno{stroke:currentColor;opacity:.45}
+
+/* saída do vídeo: a próxima cena entra por cima como folha, sem fundo vazio */
+.cena-conceito{margin-top:-110svh;z-index:2}
+.palco-conceito{border-radius:30px 30px 0 0;box-shadow:0 -28px 70px rgba(10,9,15,.45)}
+.video-moldura{transform:none!important;border-radius:0!important}
+.video-moldura video{transform:scale(1.1);will-change:transform}
+.abertura-veu{background:linear-gradient(180deg,rgba(23,22,31,.45),rgba(23,22,31,.08) 40%,rgba(23,22,31,.25) 62%,rgba(23,22,31,.88));opacity:.55}
+
+@media (max-width:820px){
+  /* indicador some no celular: nunca cobre controle nenhum */
+  .fase-progresso{display:none}
+  /* abertura: vídeo fixo curto, folha do conceito sobe por cima */
+  .cena-abertura{height:158svh}
+  .palco-abertura{position:sticky;top:0;height:100svh;min-height:100svh}
+  .cena-conceito{margin-top:-58svh}
+  /* conceito em fluxo: título → texto → lua → torra → foto → slider → botões */
+  .palco-conceito{display:flex;flex-direction:column;justify-content:flex-start;
+    min-height:0;padding:34px 20px 40px;gap:16px;border-radius:26px 26px 0 0}
+  .conceito-cabeca{display:block}
+  .conceito-cabeca .rotulo{margin-bottom:8px}
+  .conceito-cabeca h2{margin-bottom:10px}
+  .conceito-cabeca .texto{display:block;font-size:.96rem;line-height:1.5}
+  .conceito-palco{display:flex;flex-direction:column;align-items:stretch;gap:14px;flex:none}
+  .lua-eclipse{width:118px;margin:2px auto 0}
+  .conceito-info{display:block;text-align:center}
+  .conceito-fase{margin-bottom:4px}
+  .conceito-torra{font-size:1.7rem;margin-bottom:8px}
+  .conceito-desc{font-size:.96rem;line-height:1.5;max-width:34ch;margin:0 auto}
+  .conceito-simbolos{height:54px;margin-top:12px}
+  .conceito-simbolos img{height:54px;left:50%;margin-left:-27px;transform-origin:center bottom}
+  .conceito-foto{height:auto;max-height:none;overflow:visible;display:block}
+  .conceito-foto img{width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
+  .conceito-controle{display:block;margin-top:2px}
+  #fase-slider{display:block;width:100%}
+  .conceito-pontos{display:flex;gap:10px;margin-top:6px}
+  .conceito-pontos button{flex:1;min-height:50px;padding:10px 8px}
+  /* respiro inferior das demais cenas sem indicador por cima */
+  .palco{padding-bottom:40px}
+  .palco-abertura{padding:0}
+  .som{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media (max-width:380px){
+  .conceito-cabeca .texto{display:block}
+  .lua-eclipse{width:104px}
+}
+.lua-base{fill:rgba(23,22,31,.2)}
+@media (max-width:820px){.palco-fechamento{min-height:92svh}.palco-galeria{padding-bottom:18px}}
+
 </style>
 </head>
 <body>
@@ -615,8 +672,9 @@ input[type=range]::-webkit-slider-runnable-track{height:5px;background:currentCo
   function renderConceito(fase) { /* fase 0..100 */
     var t = fase / 100;
     /* fase de verdade: crescente fina, meia-lua reta, lua cheia */
-    var rx = Math.max(0.01, 48 * Math.abs(1 - 2 * t));
-    luaIluminada.setAttribute('d', 'M50,2 A48,48 0 0 1 50,98 A' + rx.toFixed(2) + ',48 0 0 ' + (t < 0.5 ? 0 : 1) + ' 50,2 Z');
+    var tv = t < 0.5 ? lerp(0.15, 0.5, t * 2) : lerp(0.5, 0.97, (t - 0.5) * 2);
+    var rx = Math.max(0.01, 48 * Math.abs(1 - 2 * tv));
+    luaIluminada.setAttribute('d', 'M50,2 A48,48 0 0 0 50,98 A' + rx.toFixed(2) + ',48 0 0 ' + (tv < 0.5 ? 1 : 0) + ' 50,2 Z');
     /* fundo Lua -> Brasa -> Noite */
     var fundo, frente;
     if (t < 0.5) { fundo = corEntre(LUA, BRASA, suave(t * 2)); }
@@ -652,16 +710,21 @@ input[type=range]::-webkit-slider-runnable-track{height:5px;background:currentCo
   function render() {
     var vh = window.innerHeight;
 
-    /* 1 abertura: vídeo recua com máscara, título cresce e sai */
-    var p1 = progresso(cenas.abertura);
-    if (mqMobile.matches) p1 = clamp((p1 - 0.38) / 0.45, 0, 1); /* recua só ao sair */
+    /* 1 abertura: vídeo full-bleed fica, escurece e assenta o zoom
+       enquanto a folha do conceito sobe por cima (sem fundo vazio) */
+    var p1 = mqMobile.matches
+      ? clamp(window.scrollY / (vh * 0.58), 0, 1)
+      : clamp(window.scrollY / (vh * 1.1), 0, 1);
     var e1 = suave(p1);
-    moldura.style.transform = 'scale(' + lerp(1, 0.8, e1) + ') translateY(' + lerp(0, -4, e1) + 'vh)';
-    moldura.style.borderRadius = lerp(0, 40, e1) + 'px';
-    aberturaTexto.style.transform = 'translateY(' + lerp(0, -18, e1) + 'vh) scale(' + lerp(1, 1.16, e1) + ')';
-    aberturaTexto.style.opacity = String(1 - clamp(p1 * 1.6, 0, 1));
+    if (video) video.style.transform = 'scale(' + lerp(1.1, 1.02, e1) + ')';
+    var veu = moldura.querySelector('.abertura-veu');
+    if (veu) veu.style.opacity = String(lerp(0.55, 1, e1));
+    aberturaTexto.style.transform = 'translateY(' + lerp(0, -10, e1) + 'vh)';
+    aberturaTexto.style.opacity = String(1 - clamp(p1 * 1.5, 0, 1));
     rolar.style.opacity = String(1 - clamp(p1 * 3, 0, 1));
-    if (video) { if (p1 > 0.92 && !video.paused) video.pause(); else if (p1 <= 0.92 && video.paused) video.play().catch(function(){}); }
+    var somBtn = document.getElementById('som');
+    if (somBtn) { somBtn.style.opacity = String(1 - clamp(p1 * 2, 0, 1)); somBtn.style.pointerEvents = p1 > 0.4 ? 'none' : ''; }
+    if (video) { if (p1 > 0.98 && !video.paused) video.pause(); else if (p1 <= 0.98 && video.paused) video.play().catch(function(){}); }
 
     /* 2 conceito: rolagem = fase (no mobile, toque no slider/botão manda) */
     var p2 = progresso(cenas.conceito);
